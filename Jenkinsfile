@@ -1,27 +1,48 @@
+def gv
 
 pipeline {
     agent any
 
-    environment {
-        NEW_VERSION = '1.3.0'
+    parameters {
+        string(name: 'ENVIRONMENT', defaultValue: '1.1.0', description: 'Version to display on prod (e.g., 1.1.0, 1.2.0, 1.3.0)')
+        choice(name: 'VERSION', choices: ['1.1.0', '1.2.0', '1.3.0'], description: 'Select the deployment Version')
+        booleanParam(name: 'EXEC_TESTS', defaultValue: true, description: 'Do you want to run tests?')
     }
 
     stages {
-        stage('Build') {
+        stage('init') {
             steps {
-                echo "Version: ${NEW_VERSION}"
+                script {
+                    gv = load "script.groovy"
+                }
+            }
+        }
 
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'Dockerhub-Credentials',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_PASS'
-                    )
-                ]) {
-                    sh '''
-                        echo "Docker Hub username: $DOCKER_USER"
-                        echo "Docker Hub password: $DOCKER_PASS"
-                    '''
+        stage('build') {
+            steps {
+                script {
+                    gv.buildApp()
+                }
+            }
+        }
+
+        stage('test') {
+            when {
+                expression {
+                    params.EXEC_TESTS
+                }
+            }
+            steps {
+                script {
+                    gv.testApp()
+                }
+            }
+        }
+
+        stage('deploy') {
+            steps {
+                script {
+                    gv.deployApp()
                 }
             }
         }
