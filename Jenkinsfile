@@ -1,49 +1,35 @@
-def gv
 
 pipeline {
     agent any
 
     parameters {
-        string(name: 'ENVIRONMENT', defaultValue: '1.1.0', description: 'Version to display on prod (e.g., 1.1.0, 1.2.0, 1.3.0)')
+        string(name: 'ENVIRONMENT', defaultValue: '1.1.0', description: 'Version to display on prod')
         choice(name: 'VERSION', choices: ['1.1.0', '1.2.0', '1.3.0'], description: 'Select the deployment Version')
         booleanParam(name: 'EXEC_TESTS', defaultValue: true, description: 'Do you want to run tests?')
     }
 
     stages {
-        stage('init') {
+        stage('Build') {
             steps {
-                script {
-                    gv = load "script.groovy"
-                }
+                echo 'building the application...'
             }
         }
 
-        stage('build') {
-            steps {
-                script {
-                    gv.buildApp()
-                }
-            }
-        }
-
-        stage('test') {
+        stage('Test') {
             when {
                 expression {
                     params.EXEC_TESTS
                 }
             }
             steps {
-                script {
-                    gv.testApp()
-                }
+                echo 'testing the application...'
             }
         }
 
-        stage('deploy') {
+        stage('Deploy') {
             steps {
-                script {
-                    gv.deployApp()
-                }
+                echo "Deploying version ${params.VERSION}"
+                echo "Target: ${params.ENVIRONMENT}"
             }
         }
     }
