@@ -1,48 +1,35 @@
-def gv
 
 pipeline {
     agent any
 
-    parameters {
-        string(name: 'ENVIRONMENT', defaultValue: '1.1.0', description: 'Version to display on prod (e.g., 1.1.0, 1.2.0, 1.3.0)')
-        choice(name: 'VERSION', choices: ['1.1.0', '1.2.0', '1.3.0'], description: 'Select the deployment Version')
-        booleanParam(name: 'EXEC_TESTS', defaultValue: true, description: 'Do you want to run tests?')
+    environment {
+        NEW_VERSION = '1.3.0'
+        Dockerhub_Credentials = credentials('dockerhub-credentials')
     }
 
     stages {
-        stage('init') {
+        stage('Build') {
             steps {
-                script {
-                    gv = load "script.groovy"
-                }
-            }
-        }
+                echo "Version: ${NEW_VERSION}"
 
-        stage('build') {
-            steps {
-                script {
-                    gv.buildApp()
-                }
-            }
-        }
+                echo '--- Environment Credentials Method ---'
+                sh '''
+                    echo "Docker Hub username: $Dockerhub_Credentials_USR"
+                    echo "Docker Hub password: $Dockerhub_Credentials_PSW"
+                '''
 
-        stage('test') {
-            when {
-                expression {
-                    params.EXEC_TESTS
-                }
-            }
-            steps {
-                script {
-                    gv.testApp()
-                }
-            }
-        }
-
-        stage('deploy') {
-            steps {
-                script {
-                    gv.deployApp()
+                echo '--- withCredentials Method ---'
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    sh '''
+                        echo "Docker Hub username: $DOCKER_USER"
+                        echo "Docker Hub password: $DOCKER_PASS"
+                    '''
                 }
             }
         }
