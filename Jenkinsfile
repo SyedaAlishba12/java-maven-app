@@ -4,7 +4,6 @@ pipeline {
 
     environment {
         NEW_VERSION = '1.3.0'
-        Dockerhub_Credentials = credentials('Dockerhub-Credentials')
     }
 
     stages {
@@ -12,13 +11,6 @@ pipeline {
             steps {
                 echo "Version: ${NEW_VERSION}"
 
-                echo '--- Environment Credentials Method ---'
-                sh '''
-                    echo "Docker Hub username: $Dockerhub_Credentials_USR"
-                    echo "Docker Hub password: $Dockerhub_Credentials_PSW"
-                '''
-
-                echo '--- withCredentials Method ---'
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'Dockerhub-Credentials',
